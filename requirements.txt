@@ -3,6 +3,8 @@ pandas
 numpy
 plotly
 scikit-learn
-image
-os
-datatime
+scipy
+joblib
+pyarrow
+fpdf2
+openpyxl
