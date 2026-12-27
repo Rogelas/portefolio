@@ -114,8 +114,8 @@ pg = st.navigation({
 pg.run()
 with st.sidebar:
     st.markdown("### Liens rapides")
-    st.markdown("🔗 [Mon GitHub](https://github.com)")
-    st.markdown("💼 [Mon LinkedIn](https://linkedin.com)")
+    st.markdown("🔗 [Mon GitHub](https://github.com/rogelas/portefolio)")
+    st.markdown("💼 [Mon Portfolio Interactif Data, BI & IA](https://rhogelas.streamlit.app)")
     st.divider()
     st.subheader("📞 Coordonnées directes")
     telephone_pro = st.text_input("Numéro de téléphone / WhatsApp personnel", value="+243 828 084 383")
