@@ -8,6 +8,8 @@ st.set_page_config(
     page_icon="⚡",
     layout="wide"
 )
+st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
+
 primaryColor = "#2563EB"
 backgroundColor = "#F8FAFC"
 secondaryBackgroundColor = "#FFFFFF"
