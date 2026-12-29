@@ -24,6 +24,35 @@ if "messages_recus" not in st.session_state:
     st.session_state.messages_recus = []
 
 # --- BARRE LATÉRALE : ADMINISTRATION & GESTION ---
+import streamlit as st
+from pathlib import Path
+
+with st.sidebar:
+    # 1. PHOTO DE PROFIL PERMANENTE (depuis GitHub)
+    photo_path = Path("roro.jpg")
+    if photo_path.exists():
+        st.image(str(photo_path), caption="Roger Tshinkobo Mubiayi", use_container_width=True)
+    else:
+        st.warning("Photo roro.jpg introuvable.")
+
+    st.divider()
+
+    # 2. TÉLÉCHARGEMENT DIRECT DU CV PERMANENT (depuis GitHub)
+    cv_path = Path("TSHINKOBO MUBIAYI Roger.pdf")
+    if cv_path.exists():
+        with open(cv_path, "rb") as f:
+            cv_bytes = f.read()
+
+        st.download_button(
+            label="📄 Télécharger mon CV (PDF)",
+            data=cv_bytes,
+            file_name="CV_Roger_Tshinkobo_Mubiayi.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+    else:
+        st.warning("Fichier CV introuvable.")
+
 with st.sidebar:
     st.header("⚙️ Administration du Profil")
     st.markdown("Mise à jour des fichiers en direct :")
@@ -66,7 +95,7 @@ with st.sidebar:
 # 1. BANNIÈRE D'ACCUEIL STRATÉGIQUE (EN TOUT HAUT DE LA PAGE)
 # ==============================================================================
 st.markdown("""<h1 style="text-align: center; font-size: 2.5rem; font-weight: bold; color: black; margin-bottom: 2px;">
-                        Profil 
+                        Profil | Formations | Expertises
                     </h1>""", unsafe_allow_html=True)
 st.markdown(
     """
