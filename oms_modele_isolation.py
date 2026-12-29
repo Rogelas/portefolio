@@ -97,7 +97,7 @@ with col_gauche:
             name="Alerte Précoce (IA)",
             showlegend=True
         )
-        fig_line.add_traces(fig_alertes.data)
+    fig_line.add_traces(fig_alertes.data)
 
     fig_line.update_layout(
         template="plotly_white",
@@ -109,10 +109,10 @@ with col_gauche:
 with col_droite:
     st.subheader("🗺️ Ciblage Géographique des Zones à Risque")
 
-    # Carte interactive avec Plotly Express (map_style au lieu de mapbox_style)
     fig_map = px.scatter_map(
         df_geo,
-        lat="lat", lon="lon",
+        lat="lat",
+        lon="lon",
         size="Cas_Actifs",
         color="Niveau_Risque",
         hover_name="Zone_de_Sante",
@@ -125,7 +125,9 @@ with col_droite:
         },
         size_max=28,
         zoom=10.5,
-        map_style="open-street-map"
+        center={"lat": float(df_geo["lat"].mean()), "lon": float(df_geo["lon"].mean())},
+        map_style="carto-positron",  # Plus rapide, stable et parfaitement assorti au fond clair
+        height=450
     )
     fig_map.update_layout(
         margin={"r": 0, "t": 0, "l": 0, "b": 0},
