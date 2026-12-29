@@ -99,7 +99,7 @@ st.markdown("""<h1 style="text-align: center; font-size: 2.5rem; font-weight: bo
                     </h1>""", unsafe_allow_html=True)
 st.markdown(
     """
-    <div style="text-align: center;padding: 2rem; margin-bottom: 2rem;border-radius: 12px;background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
+    <div style="text-align: center;padding: 1.rem; margin-bottom: 2rem;border-radius: 12px;background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
         <h1 style="font-size: 2.5rem; font-weight: bold; color: white; margin-bottom: 2px;">
             Analyste Quantitatif | BI Analyst | Data Scientist & Machine Learning | Data Engineer | Développeur Full-Stack   
         </h1>
