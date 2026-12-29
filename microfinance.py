@@ -251,9 +251,8 @@ with tab1:
             marker=dict(size=14, color="#0f172a"),  # Bleu marine harmonisé (ou "navy")
             text=df_poles["nom"],
             textposition="top center",
-            name="Grands Marchés & Pôles"
-        ))
-        layout(mapbox_style="open-street-map", margin={"r": 0, "t": 0, "l": 0, "b": 0})
+            name="Grands Marchés & Pôles"))
+        fig_map.update_layout(mapbox_style="open-street-map", margin={"r": 0, "t": 0, "l": 0, "b": 0})
         st.plotly_chart(fig_map, use_container_width=True)
     with c2:
         encours_com = df_filtered.groupby("commune", as_index=False)["montant_pret_usd"].sum().sort_values(by="montant_pret_usd", ascending=True).tail(12)
