@@ -1,77 +1,43 @@
 
 import streamlit as st
-import os
-import datetime
+#import os
+#import datetime
 
 st.set_page_config(
     page_title="Portfolio-Rogelas | Data & Full Stack (Python pure)",
     page_icon="⚡",
     layout="wide"
-)
+        )
 st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
-
-primaryColor = "#2563EB"
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-font = "sans serif"
-
-import os
-import streamlit as st
-
-if os.path.exists("style/main.css"):
-    with open("style/main.css", "r", encoding="utf-8") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
-        st.markdown("""
-        <style>
-            .stApp { background-color: #F8FAFC; color: #0F172A; }
-            [data-testid="stSidebar"] { background-color: #FFFFFF; border-right: 1px solid #E2E8F0; }
-            #MainMenu, footer { visibility: hidden; }
-        </style>
-        """, unsafe_allow_html=True)
 
 st.markdown("""
 <style>
-    /* 1. Fond global et typographie */
-    .stApp {
-        background-color: #F8FAFC;
-        color: #0F172A;
-    }
-
-    /* 2. Barre latérale (Sidebar) épurée */
+    /* Style exécutif de la barre latérale */
     [data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.15);
     }
 
-    /* 3. Cartes et conteneurs (st.container(border=True) et métriques) */
-    [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 16px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-
-    /* 4. Boutons principaux modernes */
-    .stButton > button, .stDownloadButton > button, .stLinkButton > a {
+    /* Espacement et style des liens de navigation st.navigation */
+    [data-testid="stSidebarNav"] a {
         border-radius: 8px;
-        font-weight: 500;
+        margin: 2px 8px;
+        padding: 6px 10px;
         transition: all 0.2s ease;
     }
 
-    /* 5. Expanders (ex: formulaire de contact) */
-    [data-testid="stExpander"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
+    [data-testid="stSidebarNav"] a:hover {
+        background-color: rgba(14, 165, 233, 0.15);
     }
 
-    /* 6. Masquer le menu hamburger et le pied de page Streamlit par défaut */
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
+    /* Titres des sections de la sidebar */
+    [data-testid="stSidebarNav"] span {
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
 </style>
 """, unsafe_allow_html=True)
+
 
 # 1. Initialisation sécurisée de st.session_state
 if "cv_bytes" not in st.session_state:
@@ -98,10 +64,8 @@ page_datatech2 = st.Page("microfinance.py", title="MVP : Scoring Microfinance", 
 page_datatech3 = st.Page("form.py", title="MVP : Collecte Terrain", icon="🚀")
 page_datatech4 = st.Page("digit_orange.py", title="BI & ML : Marketing Digitale ", icon="🚀")
 page_datatech5 = st.Page("telecom-pme.py", title="BI & ML : Pilotage PME & SOHO", icon="🚀")
-page_datatech6 = st.Page("pme.py", title="BI & ML : Microfinance ", icon="🏦")
-
-
-
+page_datatech6 = st.Page("pme.py", title="MVP BI & ML : Microfinance ", icon="🏦")
+page_datatech7 = st.Page("mini_crm.py", title="MVP BI & ML : Délégation Commerciale  ", icon="🚀")
 
 # Création du menu de navigation
 pg = st.navigation({
@@ -110,12 +74,13 @@ pg = st.navigation({
     "Démos Interactives Machine Learning (IA)": [page_ds2, page_ds3, page_cerveau_ia],
     "Produit MVP | RHO²-Tech & Solutions": [page_datatech1, page_datatech2,
                                             page_datatech3,page_datatech4,
-                                            page_datatech5, page_datatech6] })
+                                            page_datatech5, page_datatech6,page_datatech7]
+        })
+
 pg.run()
 with st.sidebar:
     st.markdown("### Liens rapides")
-    st.markdown("🔗 [Mon GitHub](https://github.com/rogelas/portefolio)")
-    st.markdown("💼 [Mon Portfolio Interactif Data, BI & IA](https://rhogelas.streamlit.app)")
+    st.markdown("🔗 [Mon GitHub](https://github.com/Rogelas/portefolio)")
     st.divider()
     st.subheader("📞 Coordonnées directes")
     telephone_pro = st.text_input("Numéro de téléphone / WhatsApp personnel", value="+243 828 084 383")

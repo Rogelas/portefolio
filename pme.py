@@ -250,7 +250,7 @@ with tab1:
     st.subheader("Cartographie du Potentiel Économique & Tournées Terrain")
     c_map, c_rank = st.columns([2, 1])
     with c_map:
-        fig_map = px.scatter_map(
+        fig_map = px.scatter_mapbox(
         df_filtered,
         lat="Latitude",
         lon="Longitude",
