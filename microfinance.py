@@ -244,7 +244,7 @@ with tab1:
         height=500
         )
         # Ajout des grands marchés de Kinshasa
-        fig_map.add_trace(go.Scattermapbox(
+        fig_map.add_trace(go.Scatter_map(
         lat=df_poles["lat"],
         lon=df_poles["lon"],
         mode="markers+text",
@@ -366,7 +366,7 @@ with tab3:
         st.info(f"Distance totale estimée : {dist_km:.1f} km")
         st.success(f"Encours concerné par la tournée : ${cibles['montant_pret_usd'].sum():,}")
     with col_r2:
-        fig_r = go.Figure(go.Scattermapbox(
+        fig_r = go.Figure(go.Scatter_map(
         lat=df_route["lat"],
         lon=df_route["lon"],
         mode="lines+markers+text",
