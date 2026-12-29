@@ -9,13 +9,14 @@ st.set_page_config(
     layout="wide"
         )
 st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
+import streamlit as st
 
 st.markdown("""
 <style>
-/* 1. FOND PRINCIPAL : Dégradé SkyBlue animé sur 15s (sans toucher à la sidebar) */
+/* 1. FOND PRINCIPAL : Dégradé Glacier & Ardoise claire (animation 15s) */
 [data-testid="stAppViewContainer"] > .main,
 [data-testid="stMain"] {
-    background: linear-gradient(-45deg, #ffffff, #e0f2fe, #bae6fd, #f0f9ff, #7dd3fc);
+    background: linear-gradient(-45deg, #ffffff, #f8fafc, #f1f5f9, #e2e8f0, #f0f9ff);
     background-size: 400% 400%;
     animation: skyBlueShift 15s ease-in-out infinite;
 }
@@ -26,38 +27,86 @@ st.markdown("""
     100% { background-position: 0% 50%; }
 }
 
-/* Barre du haut transparente */
 [data-testid="stHeader"] {
     background-color: rgba(0, 0, 0, 0) !important;
 }
 
-/* 2. SIDEBAR : Force le fond Bleu Marine et garde tout le texte en BLANC */
+/* 2. SIDEBAR : Bleu marine profond avec texte blanc */
 [data-testid="stSidebar"] {
-    background-color: #0f172a !important; /* Bleu marine professionnel */
+    background-color: #0f172a !important;
 }
 [data-testid="stSidebar"] * {
     color: #f8fafc !important;
 }
 
-/* 3. TEXTE PRINCIPAL : Foncé uniquement sur le fond SkyBlue */
+/* 3. TEXTES PRINCIPAUX : Bleu nuit très lisible */
 [data-testid="stMain"] h1, 
 [data-testid="stMain"] h2, 
 [data-testid="stMain"] h3, 
+[data-testid="stMain"] h4,
 [data-testid="stMain"] p, 
+[data-testid="stMain"] li,
 [data-testid="stMain"] label {
     color: #0f172a !important;
 }
 
-/* 4. TES 3 CONTENEURS DU HAUT (Cartes bleu marine) : Remet le texte en BLANC */
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] p,
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h1,
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h2,
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h3,
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] span {
+/* 4. CARTES SOMBRES (ex: Organisation, Mes Travaux) : Texte blanc */
+[data-testid="stMain"] div[style*="background"] h1,
+[data-testid="stMain"] div[style*="background"] h2,
+[data-testid="stMain"] div[style*="background"] h3,
+[data-testid="stMain"] div[style*="background"] h4,
+[data-testid="stMain"] div[style*="background"] p,
+[data-testid="stMain"] div[style*="background"] span,
+[data-testid="stMain"] div[style*="background"] div {
+    color: #f8fafc !important;
+}
+
+/* Exception pour l'encadré clair "À la une" (texte foncé) */
+[data-testid="stMain"] div[style*="border-left"] h1,
+[data-testid="stMain"] div[style*="border-left"] h2,
+[data-testid="stMain"] div[style*="border-left"] h3,
+[data-testid="stMain"] div[style*="border-left"] h4,
+[data-testid="stMain"] div[style*="border-left"] p {
+    color: #0f172a !important;
+}
+
+/* 5. BOUTONS HARMONISÉS : Bleu professionnel avec effet au survol */
+[data-testid="stMain"] .stButton > button,
+[data-testid="stMain"] .stDownloadButton > button {
+    background-color: #0284c7 !important;
     color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 0.5rem 1.2rem !important;
+    font-weight: 600 !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25) !important;
+}
+
+[data-testid="stMain"] .stButton > button:hover,
+[data-testid="stMain"] .stDownloadButton > button:hover {
+    background-color: #0369a1 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;
+}
+
+[data-testid="stMain"] .stButton > button p {
+    color: #ffffff !important;
+}
+
+/* 6. GRAPHIQUES : Encadrés dans des cartes blanches épurées */
+[data-testid="stPlotlyChart"], 
+[data-testid="stArrowVegaLiteChart"],
+[data-testid="stPyplot"] {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # 1. Initialisation sécurisée de st.session_state
