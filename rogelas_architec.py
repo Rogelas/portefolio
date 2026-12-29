@@ -9,34 +9,38 @@ st.set_page_config(
     layout="wide"
         )
 st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
-
 st.markdown("""
 <style>
-    /* Style exécutif de la barre latérale */
-    [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.15);
-    }
+/* Arrière-plan principal animé SkyBlue (cycle de 15s) */
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(-45deg, #ffffff, #e0f2fe, #bae6fd, #f0f9ff, #7dd3fc);
+    background-size: 400% 400%;
+    animation: skyBlueShift 15s ease-in-out infinite;
+}
 
-    /* Espacement et style des liens de navigation st.navigation */
-    [data-testid="stSidebarNav"] a {
-        border-radius: 8px;
-        margin: 2px 8px;
-        padding: 6px 10px;
-        transition: all 0.2s ease;
-    }
+/* Rendre la barre supérieure transparente */
+[data-testid="stHeader"] {
+    background-color: rgba(0, 0, 0, 0);
+}
 
-    [data-testid="stSidebarNav"] a:hover {
-        background-color: rgba(14, 165, 233, 0.15);
-    }
+/* Animation fluide */
+@keyframes skyBlueShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
 
-    /* Titres des sections de la sidebar */
-    [data-testid="stSidebarNav"] span {
-        font-weight: 500;
-        letter-spacing: 0.3px;
-    }
+/* Adapter la couleur des titres et textes (ton thème actuel est en mode sombre) */
+[data-testid="stAppViewContainer"] h1, 
+[data-testid="stAppViewContainer"] h2, 
+[data-testid="stAppViewContainer"] h3, 
+[data-testid="stAppViewContainer"] p,
+[data-testid="stAppViewContainer"] label {
+    color: #0f172a !important;
+}
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # 1. Initialisation sécurisée de st.session_state
