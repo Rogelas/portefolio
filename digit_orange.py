@@ -91,7 +91,7 @@ with tab1:
     c_map, c_mat = st.columns([1.3, 1])
     with c_map:
         st.subheader("Carte de Rentabilité Publicitaire (ROAS par Commune)")
-        fig_map = px.scatter_mapbox(
+        fig_map = px.scattermap(
             geo_agg, lat="lat", lon="lon", size="Spend_USD", color="ROAS",
             hover_name="Commune",
             hover_data={"District": True, "Clients": True, "CPA_Moyen": ":.2f", "Taux_Churn_Pct": True,
