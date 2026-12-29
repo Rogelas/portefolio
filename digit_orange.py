@@ -20,7 +20,7 @@ def load_data():
 df = load_data()
 
 # --- SIDEBAR : FILTRES MÉTIERS ---
-st.sidebar.title("🟠 Orange RDC - Pilotage")
+st.sidebar.title("data télécom RDC - Pilotage")
 st.sidebar.markdown("**Direction Communication & Digital**")
 
 district_sel = st.sidebar.multiselect("Districts de Kinshasa", options=df["District"].unique(),
@@ -100,7 +100,7 @@ with tab1:
             color_continuous_scale=px.colors.diverging.RdYlGn,
             zoom=10.3, height=480
         )
-        fig_map.update_layout(mapbox_style="carto-positron", margin={"r": 0, "t": 0, "l": 0, "b": 0})
+        fig_map.update_layout(mapbox_style="carto-positron",template="plotly_white", margin={"r": 0, "t": 0, "l": 0, "b": 0})
         st.plotly_chart(fig_map, use_container_width=True)
 
     with c_mat:
@@ -217,7 +217,7 @@ with tab3:
         go.Bar(name='Allocation Optimisée IA ($)', x=canal_stats["Canal_Acquisition"], y=canal_stats["Budget_Opti_IA"],
                marker_color='#FF7900')
     ])
-    fig_opt.update_layout(barmode='group', title="Réallocation Budgétaire Recommandée par Canal")
+    fig_opt.update_layout(barmode='group',template="plotly_white", title="Réallocation Budgétaire Recommandée par Canal")
     st.plotly_chart(fig_opt, use_container_width=True)
 
 st.dataframe(canal_stats[["Canal_Acquisition", "CPA", "LTV", "Budget_Actuel_Simule", "Budget_Opti_IA", "Gain_Diff"]],
@@ -239,6 +239,6 @@ with tab4:
         node=dict(pad=15, thickness=20, label=all_nodes, color="#FF7900"),
         link=dict(source=sources, target=targets, value=values)
     )])
-    fig_sankey.update_layout(title_text="Tunnel : Canal Digital ➔ Point de Conversion Kinshasa ➔ Rétention", font_size=12,
+    fig_sankey.update_layout(title_text="Tunnel : Canal Digital ➔ Point de Conversion Kinshasa ➔ Rétention",template="plotly_white", font_size=12,
                              height=450)
     st.plotly_chart(fig_sankey, use_container_width=True)

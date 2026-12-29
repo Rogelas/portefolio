@@ -9,38 +9,55 @@ st.set_page_config(
     layout="wide"
         )
 st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
+
 st.markdown("""
 <style>
-/* Arrière-plan principal animé SkyBlue (cycle de 15s) */
-[data-testid="stAppViewContainer"] {
+/* 1. FOND PRINCIPAL : Dégradé SkyBlue animé sur 15s (sans toucher à la sidebar) */
+[data-testid="stAppViewContainer"] > .main,
+[data-testid="stMain"] {
     background: linear-gradient(-45deg, #ffffff, #e0f2fe, #bae6fd, #f0f9ff, #7dd3fc);
     background-size: 400% 400%;
     animation: skyBlueShift 15s ease-in-out infinite;
 }
 
-/* Rendre la barre supérieure transparente */
-[data-testid="stHeader"] {
-    background-color: rgba(0, 0, 0, 0);
-}
-
-/* Animation fluide */
 @keyframes skyBlueShift {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
 
-/* Adapter la couleur des titres et textes (ton thème actuel est en mode sombre) */
-[data-testid="stAppViewContainer"] h1, 
-[data-testid="stAppViewContainer"] h2, 
-[data-testid="stAppViewContainer"] h3, 
-[data-testid="stAppViewContainer"] p,
-[data-testid="stAppViewContainer"] label {
+/* Barre du haut transparente */
+[data-testid="stHeader"] {
+    background-color: rgba(0, 0, 0, 0) !important;
+}
+
+/* 2. SIDEBAR : Force le fond Bleu Marine et garde tout le texte en BLANC */
+[data-testid="stSidebar"] {
+    background-color: #0f172a !important; /* Bleu marine professionnel */
+}
+[data-testid="stSidebar"] * {
+    color: #f8fafc !important;
+}
+
+/* 3. TEXTE PRINCIPAL : Foncé uniquement sur le fond SkyBlue */
+[data-testid="stMain"] h1, 
+[data-testid="stMain"] h2, 
+[data-testid="stMain"] h3, 
+[data-testid="stMain"] p, 
+[data-testid="stMain"] label {
     color: #0f172a !important;
+}
+
+/* 4. TES 3 CONTENEURS DU HAUT (Cartes bleu marine) : Remet le texte en BLANC */
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] p,
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h1,
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h2,
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] h3,
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] span {
+    color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
-
 
 
 # 1. Initialisation sécurisée de st.session_state

@@ -2,6 +2,7 @@ import streamlit as st
 import sqlite3
 import pandas as pd
 import plotly.express as px
+from astropy.units.function.units import template
 from fpdf import FPDF
 import hashlib
 import os
@@ -707,7 +708,7 @@ else:
                     color_continuous_scale="Teal"
                 )
                 fig_commune.update_layout(
-                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="white",
+                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="white", template='plotly_white',
                     height=400
                 )
                 st.plotly_chart(fig_commune, use_container_width=True)

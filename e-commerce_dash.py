@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from astropy.units.function.units import template
 
 # Configuration de la page
 st.set_page_config(page_title="B2C/B2B", page_icon="📱", layout="wide")
@@ -84,6 +85,7 @@ with tab1:
             mix, x="iPhone_Model", y="Total_Revenue", color="Storage", barmode="group",
             labels={"iPhone_Model": "Modèle", "Total_Revenue": "Revenu ($)", "Storage": "Capacité"}
         )
+        fig_mix.update_layout(template="plotly_white")
         st.plotly_chart(fig_mix, use_container_width=True)
 
     with c2:
@@ -95,6 +97,7 @@ with tab1:
             textposition='inside',  # Force le texte à l'intérieur des parts
             marker=dict(line=dict(color='#FFFFFF', width=2))  # Bordure blanche entre les parts
         )
+        fig_geo.update_layout(template="plotly_white")
         st.plotly_chart(fig_geo, use_container_width=True)
 
     cc, cd = st.columns(2)
@@ -104,12 +107,14 @@ with tab1:
         fig_cros = px.bar(cros, x="Total_Revenue", y="Country",
                           color="iPhone_Model", barmode="group", orientation="h",
                           labels={"Total_Revenue":"Revenu ($)","Country":"Pays"})
+        fig_cros.update_layout(template="plotly_white")
         st.plotly_chart(fig_cros, use_container_width=True)
     with cd:
         st.subheader("Pays & Canaux de Paiement")
         pp = df.groupby(["Country","Payment_Method"],as_index=False)["Total_Revenue"].sum()
         fig_pp = px.bar(pp, x="Country", y="Total_Revenue", color="Payment_Method", barmode="group",
                         labels={"Country":"Pays","Total_Revenue":"Revenu ($)"})
+        fig_pp.update_layout(template='plotly_white')
         st.plotly_chart(fig_pp, use_container_width=True)
 
 with tab2:
@@ -126,7 +131,7 @@ with tab2:
             top_clients, x="Total_Depense", y="Customer_Name", orientation="h", text="Commandes",
             labels={"Total_Depense": "Dépense Totale ($)", "Customer_Name": "Client"}
         )
-        fig_clients.update_layout(yaxis={'categoryorder':'total ascending'})
+        fig_clients.update_layout(yaxis={'categoryorder':'total ascending'}, template='plotly_white')
         st.plotly_chart(fig_clients, use_container_width=True)
 
     with c4:
@@ -136,6 +141,7 @@ with tab2:
             pay, x="Payment_Method", y="Total_Revenue", color="Payment_Method",
             labels={"Payment_Method": "Moyen de paiement", "Total_Revenue": "Revenu ($)"}
         )
+        fig_pay.update_layout(template='plotly_white')
         st.plotly_chart(fig_pay, use_container_width=True)
 
     cb, ca = st.columns(2)
@@ -144,6 +150,7 @@ with tab2:
         can = df.groupby(["Country","Payment_Method"], as_index=False)["Total_Revenue"].sum().sort_values('Country')
         fig_can = px.bar(can, x="Country", y="Total_Revenue", color="Payment_Method",
                          labels={"Country":"Pays","Total_Revenue":"Revenu ($)"})
+        fig_can.update_layout(template='plotly_white')
         st.plotly_chart(fig_can, use_container_width=True)
     with ca:
         st.subheader("Produits & Canaux de Sortie")
@@ -151,6 +158,7 @@ with tab2:
         fig_pn = px.bar(pn, x='Payment_Method', y='Country', color='iPhone_Model',
                         labels={'iPhone_Model':'Modèle_Iphone_plus_achetés',
                                 'Country':'Pays','Payment_Method':"Canaux d'achats"})
+        fig_pn.update_layout(template='plotly_white')
         st.plotly_chart(fig_pn, use_container_width=True)
 
 
@@ -160,6 +168,7 @@ with tab3:
         st.subheader("Évolution Mensuelle")
         monthly = df_filtered.groupby("Month", as_index=False)["Total_Revenue"].sum()
         fig_month = px.line(monthly, x="Month", y="Total_Revenue", markers=True)
+        fig_month.update_layout(template='plotly_white')
         st.plotly_chart(fig_month, use_container_width=True)
 
     with c6:
@@ -173,6 +182,7 @@ with tab3:
             daily, x="Day_Name", y="Total_Revenue",
             labels={"Day_Name": "Jour", "Total_Revenue": "Revenu ($)"}
         )
+        fig_day.update_layout(template='plotly_white')
         st.plotly_chart(fig_day, use_container_width=True)
     c15, c16 = st.columns(2)
     with c15:
@@ -182,11 +192,13 @@ with tab3:
                         labels={'iPhone_Model':'Modèle_Iphone',
                                                  "Payment_Method":"Canaux d'Achats",
                                                  "Day_Name":"Jours"})
+        fig_jv.update_layout(template='plotly_white')
         st.plotly_chart(fig_jv, use_container_width=True)
     with c16:
         st.subheader("Evolution de vente produits (Mois)")
         mv = df.groupby(["Month","Country"])["iPhone_Model"].value_counts().reset_index()
         fig_mv = px.line(mv, x='Month', y='iPhone_Model', color='Country', markers=True)
+        fig_mv.update_layout(template='plotly_white')
         st.plotly_chart(fig_mv, use_container_width=True)
 
 st.divider()

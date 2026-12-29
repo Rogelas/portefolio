@@ -121,7 +121,7 @@ with col1:
     fig1 = px.bar(df_mensuel_filtered, x="Date", y="Nouveaux Clients", text="Nouveaux Clients",
                   color_discrete_sequence=['#1E3A8A'])
     fig1.update_traces(textposition="outside", textfont_size=9)
-    fig1.update_layout(showlegend=False, yaxis_title="Nombre total de transactions", xaxis_title=None,
+    fig1.update_layout(showlegend=False, yaxis_title="Nombre total de transactions", xaxis_title=None,template="plotly_white",
                        plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=30, b=10, l=10, r=10))
     fig1.update_xaxes(tickangle=-45)
     st.plotly_chart(fig1, use_container_width=True)
@@ -137,7 +137,7 @@ with col2:
     fig2 = px.line(df_mensuel_filtered, x="Date", y="Nouveaux Clients", text="Nouveaux Clients", markers=True)
     fig2.update_traces(line_color="#0284C7", line_width=2.5, marker=dict(size=8, color="#0284C7"),
                        textposition="top center", textfont_size=9)
-    fig2.update_layout(yaxis_title="Nombre de nouveaux clients", xaxis_title=None,
+    fig2.update_layout(yaxis_title="Nombre de nouveaux clients", xaxis_title=None,template="plotly_white",
                        plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=30, b=10, l=10, r=10))
     fig2.update_xaxes(tickangle=-45)
     st.plotly_chart(fig2, use_container_width=True)
@@ -156,7 +156,7 @@ with col3:
 
     fig3 = px.bar(df_geo_filtered, x="Clients", y="Agence", orientation="h", text="Clients")
     fig3.update_traces(marker_color="#701A75", textposition="outside", textfont_size=10)
-    fig3.update_layout(xaxis_title="Nombre total de clients", yaxis_title=None,
+    fig3.update_layout(xaxis_title="Nombre total de clients", yaxis_title=None,template="plotly_white",
                        plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=10, l=10, r=10))
     st.plotly_chart(fig3, use_container_width=True)
 
@@ -173,7 +173,7 @@ with col4:
 
     fig4 = go.Figure(data=[go.Pie(labels=segments, values=parts, hole=.6, marker=dict(colors=colors_pie))])
     fig4.update_traces(textinfo="label+percent", textposition="inside", insidetextorientation="horizontal")
-    fig4.update_layout(showlegend=False, height=380, margin=dict(t=20, b=10, l=10, r=10))
+    fig4.update_layout(showlegend=False, height=380,template="plotly_white", margin=dict(t=20, b=10, l=10, r=10))
     st.plotly_chart(fig4, use_container_width=True)
 
 # ==========================================
@@ -194,7 +194,7 @@ with col5:
 
     fig5 = go.Figure(data=[go.Pie(labels=typo, values=parts_typo, hole=.6, marker=dict(colors=colors_typo))])
     fig5.update_traces(textinfo="label+percent", textposition="inside")
-    fig5.update_layout(showlegend=False, height=380, margin=dict(t=20, b=10, l=10, r=10))
+    fig5.update_layout(showlegend=False, height=380,template="plotly_white", margin=dict(t=20, b=10, l=10, r=10))
     st.plotly_chart(fig5, use_container_width=True)
 
 with col6:
@@ -207,7 +207,7 @@ with col6:
     fig6 = px.bar(df_canaux, x="Utilisateurs", y="Canal", orientation="h", text="Utilisateurs")
     fig6.update_traces(marker_color="#38BDF8", textposition="outside", textfont_size=10)
     fig6.update_layout(xaxis_title="Nombre d'utilisateurs uniques", yaxis_title=None,
-                       plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=10, l=10, r=10))
+                       plot_bgcolor="rgba(0,0,0,0)",template="plotly_white", height=380, margin=dict(t=20, b=10, l=10, r=10))
     st.plotly_chart(fig6, use_container_width=True)
 
 st.divider()

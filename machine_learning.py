@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as i_go
+from astropy.units.function.units import template
 
 # --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(page_title="Modèle Machine-Learning", layout="wide")
@@ -150,7 +151,7 @@ fig1 = px.scatter(
 )
 # CORRECTION ICI : Remplacement de orient="h" par orientation="h"
 fig1.update_layout(
-    legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
+    legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5), template='plotly_white',
     margin=dict(t=50, b=50)
 )
 
@@ -160,6 +161,7 @@ fig2 = px.bar(
     title="2. Facteurs Clés du Churn (Random Forest)",
     labels={'Importance': 'Importance Relative', 'Facteur': ''}
 )
+fig2.update_layout(template='plotly_white')
 fig2.update_traces(
     marker_color='#008080',
     text=[f"{val:.1%}" for val in df2['Importance']],
@@ -174,6 +176,7 @@ fig3 = px.histogram(
     color_discrete_map={'0': '#2563EB', '1': '#F97316'},
     labels={'Score': 'Score de Fidélité (0 = Risque Max, 100 = Sûr)'}
 )
+fig3.update_layout(template='plotly_white')
 
 # 4. Modèle Économétrique de Suivi des Revenus
 fig4 = i_go.Figure()
@@ -182,7 +185,7 @@ fig4.add_trace(i_go.Scatter(x=df4['Mois'], y=df4['Modélisé (OLS)'], name='Mod�
                             line=dict(color='red', dash='dash')))
 fig4.update_layout(
     title=dict(text="4. Modèle Économétrique de Suivi des Revenus"),
-    xaxis=dict(title="Chronologie (Mois)"),
+    xaxis=dict(title="Chronologie (Mois)"), template='plotly_white',
     yaxis=dict(title="Revenu Global (€)")
 )
 
