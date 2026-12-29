@@ -226,7 +226,7 @@ with tab1:
     st.subheader("Répartition spatiale de l'encours et des zones de risque à Kinshasa")
     c1, c2 = st.columns([1.5, 1])
     with c1:
-        fig_map = px.scatter_mapbox(
+        fig_map = px.scatter_map(
         df_filtered,
         lat="lat",
         lon="lon",
