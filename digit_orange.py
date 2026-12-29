@@ -91,31 +91,60 @@ with tab1:
     c_map, c_mat = st.columns([1.3, 1])
     with c_map:
         st.subheader("Carte de Rentabilité Publicitaire (ROAS par Commune)")
-        fig_map = px.scatter_map(
-            geo_agg, lat="lat", lon="lon", size="Spend_USD", color="ROAS",
-            hover_name="Commune",
-            hover_data={"District": True, "Clients": True, "CPA_Moyen": ":.2f", "Taux_Churn_Pct": True,
-                        "Reseau_QoS": True, "lat": False, "lon": False},
-            color_continuous_scale=px.colors.diverging.RdYlGn,
-            zoom=10.3, height=480
-        )
-        fig_map.update_layout(mapbox_style="carto-positron",template="plotly_white", margin={"r": 0, "t": 0, "l": 0, "b": 0})
-        st.plotly_chart(fig_map, use_container_width=True)
+        if geo_agg.empty:
+            st.warning("Aucune donnée géographique disponible pour ce filtre.")
+        else:
+            fig_map = px.scatter_map(
+                geo_agg,
+                lat="lat",
+                lon="lon",
+                size="Spend_USD",
+                color="ROAS",
+                hover_name="Commune",
+                hover_data={
+                    "District": True,
+                    "Clients": True,
+                    "CPA_Moyen": ":.2f",
+                    "Taux_Churn_Pct": True,
+                    "Reseau_QoS": True,
+                    "lat": False,
+                    "lon": False
+                },
+                color_continuous_scale=px.colors.diverging.RdYlGn,
+                center={"lat": float(geo_agg["lat"].mean()), "lon": float(geo_agg["lon"].mean())},
+                zoom=10.3,
+                height=480,
+                map_style="carto-positron"
+            )
+            fig_map.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
+            st.plotly_chart(fig_map, use_container_width=True)
 
     with c_mat:
         st.subheader("Matrice : Qualité Réseau vs Churn Client")
         fig_sc = px.scatter(
-            geo_agg, x="Reseau_QoS", y="Taux_Churn_Pct", size="Spend_USD", color="Diagnostic_Media",
-            text="Commune", height=480,
+            geo_agg,
+            x="Reseau_QoS",
+            y="Taux_Churn_Pct",
+            size="Spend_USD",
+            color="Diagnostic_Media",
+            text="Commune",
+            height=480,
+            template="plotly_white",
             labels={"Reseau_QoS": "Score Qualité Réseau Orange (/100)", "Taux_Churn_Pct": "Taux de Désabonnement (%)"}
         )
+        fig_sc.update_traces(textposition="top center")
         fig_sc.add_vline(x=65, line_dash="dash", line_color="red", annotation_text="Seuil QoS Minimum")
         st.plotly_chart(fig_sc, use_container_width=True)
+
     st.divider()
     st.subheader("📋 Plan d'Action Média par Commune")
-    st.dataframe(geo_agg[["Commune", "District", "Diagnostic_Media", "Clients", "Spend_USD", "CPA_Moyen", "ARPU_Moyen",
-                          "ROAS", "Taux_Churn_Pct", "Reseau_QoS"]].sort_values(by="ROAS", ascending=False),
-                 use_container_width=True)
+    st.dataframe(
+        geo_agg[[
+            "Commune", "District", "Diagnostic_Media", "Clients", "Spend_USD",
+            "CPA_Moyen", "ARPU_Moyen", "ROAS", "Taux_Churn_Pct", "Reseau_QoS"
+        ]].sort_values(by="ROAS", ascending=False),
+        use_container_width=True
+    )
 
 # ==========================================
 # TAB 2 : MACHINE LEARNING (PRÉDICTION CHURN)
@@ -123,32 +152,49 @@ with tab1:
 with tab2:
     st.subheader("🤖 Modèle Prédictif de Rétention (Random Forest)")
     st.markdown(
-        "Permet au Responsable Digital Marketing d'identifier **quels segments acquis en publicité risquent de résilier** afin d'ajuster le ciblage Meta/Google.")
+        "Permet au Responsable Digital Marketing d'identifier **quels segments acquis en publicité risquent de résilier** afin d'ajuster le ciblage Meta/Google."
+    )
 
-    # Préparation rapide du modèle ML sur vos colonnes réelles + Commune
-    features = ["Anciennete_Mois", "Frais_Mensuels", "Reseau_QoS", "CPA_USD", "Type_Contrat", "Service_Internet",
-                "Canal_Acquisition", "Commune"]
-    df_ml = df[features + ["Churn_Num"]].dropna().copy()
+    features = [
+        "Anciennete_Mois", "Frais_Mensuels", "Reseau_QoS", "CPA_USD",
+        "Type_Contrat", "Service_Internet", "Canal_Acquisition", "Commune"
+    ]
 
-    encoders = {}
-    for col in ["Type_Contrat", "Service_Internet", "Canal_Acquisition", "Commune"]:
-        le = LabelEncoder()
-        df_ml[col] = le.fit_transform(df_ml[col])
-        encoders[col] = le
 
-    X = df_ml[features]
-    y = df_ml["Churn_Num"]
+    @st.cache_resource
+    def entrainer_modele_churn(data):
+        df_ml = data[features + ["Churn_Num"]].dropna().copy()
+        encoders_dict = {}
+        for col in ["Type_Contrat", "Service_Internet", "Canal_Acquisition", "Commune"]:
+            le = LabelEncoder()
+            df_ml[col] = le.fit_transform(df_ml[col].astype(str))
+            encoders_dict[col] = le
 
-    rf = RandomForestClassifier(n_estimators=100, max_depth=8, random_state=42)
-    rf.fit(X, y)
+        X_train = df_ml[features]
+        y_train = df_ml["Churn_Num"]
+        modele = RandomForestClassifier(n_estimators=100, max_depth=8, random_state=42)
+        modele.fit(X_train, y_train)
+        return modele, encoders_dict
+
+
+    rf, encoders = entrainer_modele_churn(df)
 
     col_imp, col_sim = st.columns([1, 1])
     with col_imp:
         st.markdown("**Facteurs clés expliquant le désabonnement :**")
-        imp_df = pd.DataFrame({"Variable": features, "Importance": rf.feature_importances_}).sort_values("Importance",
-                                                                                                         ascending=True)
-        fig_imp = px.bar(imp_df, x="Importance", y="Variable", orientation="h", color="Importance",
-                         color_continuous_scale="Oranges")
+        imp_df = pd.DataFrame({
+            "Variable": features,
+            "Importance": rf.feature_importances_
+        }).sort_values("Importance", ascending=True)
+        fig_imp = px.bar(
+            imp_df,
+            x="Importance",
+            y="Variable",
+            orientation="h",
+            color="Importance",
+            color_continuous_scale="Oranges",
+            template="plotly_white"
+        )
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with col_sim:
@@ -159,7 +205,7 @@ with tab2:
         s_contrat = st.selectbox("Engagement", options=encoders["Type_Contrat"].classes_)
         s_frais = st.slider("Frais Mensuels ($)", 10.0, 120.0, 45.0)
 
-        qos_val = df[df["Commune"] == s_commune]["Reseau_QoS"].iloc[0]
+        qos_val = df[df["Commune"] == s_commune]["Reseau_QoS"].mean()
         cpa_val = df[df["Canal_Acquisition"] == s_canal]["CPA_USD"].mean()
 
         input_data = pd.DataFrame([[
@@ -193,17 +239,21 @@ with tab3:
     canal_stats["Rendement_Margin"] = canal_stats["LTV"] / canal_stats["CPA"]
 
 
-    # Fonction objectif : maximiser la LTV avec rendements décroissants (racine carrée du budget)
+    # Fonction objectif : maximiser la LTV avec rendements décroissants
     def objective(budgets):
         acquisitions = budgets / canal_stats["CPA"].values
-        # Effet de saturation publicitaire modélisé par puissance 0.85
         ltv_generee = np.sum((acquisitions ** 0.85) * canal_stats["LTV"].values)
         return -ltv_generee
 
 
+    n_canaux = len(canal_stats)
+    # Sécurité pour que les bornes soient toujours faisables quel que soit le nombre de canaux
+    min_share = min(0.05, 0.8 / max(n_canaux, 1))
+    max_share = max(0.55, 1.2 / max(n_canaux, 1))
+
     constraints = ({'type': 'eq', 'fun': lambda b: np.sum(b) - budget_cible})
-    bounds = [(budget_cible * 0.05, budget_cible * 0.55) for _ in range(len(canal_stats))]
-    init_guess = np.array([budget_cible / len(canal_stats)] * len(canal_stats))
+    bounds = [(budget_cible * min_share, budget_cible * max_share) for _ in range(n_canaux)]
+    init_guess = np.array([budget_cible / n_canaux] * n_canaux)
 
     res = minimize(objective, init_guess, method='SLSQP', bounds=bounds, constraints=constraints)
     canal_stats["Budget_Actuel_Simule"] = (canal_stats["Part_Actuelle"] * budget_cible).round(0)
@@ -211,33 +261,74 @@ with tab3:
     canal_stats["Gain_Diff"] = canal_stats["Budget_Opti_IA"] - canal_stats["Budget_Actuel_Simule"]
 
     fig_opt = go.Figure(data=[
-        go.Bar(name='Répartition Historique ($)', x=canal_stats["Canal_Acquisition"],
-               y=canal_stats["Budget_Actuel_Simule"], marker_color='gray'),
-        go.Bar(name='Allocation Optimisée IA ($)', x=canal_stats["Canal_Acquisition"], y=canal_stats["Budget_Opti_IA"],
-               marker_color='#FF7900')
+        go.Bar(
+            name='Répartition Historique ($)',
+            x=canal_stats["Canal_Acquisition"],
+            y=canal_stats["Budget_Actuel_Simule"],
+            marker_color='#64748b'
+        ),
+        go.Bar(
+            name='Allocation Optimisée IA ($)',
+            x=canal_stats["Canal_Acquisition"],
+            y=canal_stats["Budget_Opti_IA"],
+            marker_color='#FF7900'
+        )
     ])
-    fig_opt.update_layout(barmode='group',template="plotly_white", title="Réallocation Budgétaire Recommandée par Canal")
+    fig_opt.update_layout(
+        barmode='group',
+        template="plotly_white",
+        title="Réallocation Budgétaire Recommandée par Canal"
+    )
     st.plotly_chart(fig_opt, use_container_width=True)
 
-st.dataframe(canal_stats[["Canal_Acquisition", "CPA", "LTV", "Budget_Actuel_Simule", "Budget_Opti_IA", "Gain_Diff"]],
-             use_container_width=True)
-#== == == == == == == == == == == == == == == == == == == == ==
-#TAB 4: ONLINE - TO - OFFLINE(SANKEY)
-#== == == == == == == == == == == == == == == == == == == == ==
+    st.dataframe(
+        canal_stats[["Canal_Acquisition", "CPA", "LTV", "Budget_Actuel_Simule", "Budget_Opti_IA", "Gain_Diff"]],
+        use_container_width=True
+    )
+
+# ==========================================
+# TAB 4 : ONLINE-TO-OFFLINE (SANKEY)
+# ==========================================
 with tab4:
     st.subheader("🔄 Parcours d'Acquisition Online-to-Offline (O2O)")
-    st.markdown("Visualisation du lien entre les campagnes digitales et la conversion finale en agence ou sur le terrain.")
-    sankey_df = df_filt.groupby(["Canal_Acquisition", "Parcours_O2O", "Desabonnement"]).size().reset_index(name="Count")
-    all_nodes = list(
-        pd.concat([sankey_df["Canal_Acquisition"], sankey_df["Parcours_O2O"], sankey_df["Desabonnement"]]).unique())
-    node_map = {name: i for i, name in enumerate(all_nodes)}
-    sources = list(sankey_df["Canal_Acquisition"].map(node_map)) + list(sankey_df["Parcours_O2O"].map(node_map))
-    targets = list(sankey_df["Parcours_O2O"].map(node_map)) + list(sankey_df["Desabonnement"].map(node_map))
-    values = list(sankey_df["Count"]) + list(sankey_df["Count"])
-    fig_sankey = go.Figure(data=[go.Sankey(
-        node=dict(pad=15, thickness=20, label=all_nodes, color="#FF7900"),
-        link=dict(source=sources, target=targets, value=values)
-    )])
-    fig_sankey.update_layout(title_text="Tunnel : Canal Digital ➔ Point de Conversion Kinshasa ➔ Rétention",template="plotly_white", font_size=12,
-                             height=450)
-    st.plotly_chart(fig_sankey, use_container_width=True)
+    st.markdown(
+        "Visualisation du lien entre les campagnes digitales et la conversion finale en agence ou sur le terrain.")
+
+    if df_filt.empty:
+        st.warning("Aucune donnée disponible pour afficher le diagramme Sankey avec ces filtres.")
+    else:
+        sankey_df = (
+            df_filt.groupby(["Canal_Acquisition", "Parcours_O2O", "Desabonnement"])
+            .size()
+            .reset_index(name="Count")
+        )
+
+        # Préfixes internes invisibles à l'affichage pour éviter toute boucle si un libellé est identique entre 2 étapes
+        n1 = [f"1_{x}" for x in sankey_df["Canal_Acquisition"].unique()]
+        n2 = [f"2_{x}" for x in sankey_df["Parcours_O2O"].unique()]
+        n3 = [f"3_{x}" for x in sankey_df["Desabonnement"].unique()]
+        all_keys = n1 + n2 + n3
+        all_labels = [k.split("_", 1)[1] for k in all_keys]
+        node_map = {key: i for i, key in enumerate(all_keys)}
+
+        sources = (
+                [node_map[f"1_{x}"] for x in sankey_df["Canal_Acquisition"]]
+                + [node_map[f"2_{x}"] for x in sankey_df["Parcours_O2O"]]
+        )
+        targets = (
+                [node_map[f"2_{x}"] for x in sankey_df["Parcours_O2O"]]
+                + [node_map[f"3_{x}"] for x in sankey_df["Desabonnement"]]
+        )
+        values = list(sankey_df["Count"]) + list(sankey_df["Count"])
+
+        fig_sankey = go.Figure(data=[go.Sankey(
+            node=dict(pad=15, thickness=20, label=all_labels, color="#FF7900"),
+            link=dict(source=sources, target=targets, value=values)
+        )])
+        fig_sankey.update_layout(
+            title_text="Tunnel : Canal Digital ➔ Point de Conversion Kinshasa ➔ Rétention",
+            template="plotly_white",
+            font_size=12,
+            height=450
+        )
+        st.plotly_chart(fig_sankey, use_container_width=True)
