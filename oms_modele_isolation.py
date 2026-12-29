@@ -90,21 +90,26 @@ with col_gauche:
 
     # Ajout des points d'alerte IA détectés par Isolation Forest
     alertes = df_hist[df_hist["Statut"] == "Alerte Flambée (IA)"]
-    fig_alertes = px.scatter(alertes, x="Semaine", y="Cas")
-    fig_alertes.update_traces(
-        marker=dict(color="red", size=14, symbol="diamond"),
-        name="Alerte Précoce (IA)",
-        showlegend=True
-    )
+    if not alertes.empty:
+        fig_alertes = px.scatter(alertes, x="Semaine", y="Cas")
+        fig_alertes.update_traces(
+            marker=dict(color="red", size=14, symbol="diamond"),
+            name="Alerte Précoce (IA)",
+            showlegend=True
+        )
+        fig_line.add_traces(fig_alertes.data)
 
-    fig_line.add_traces(fig_alertes.data)
-    fig_line.update_layout(hovermode="x unified", legend_title_text="")
+    fig_line.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+        legend_title_text=""
+    )
     st.plotly_chart(fig_line, use_container_width=True)
 
 with col_droite:
     st.subheader("🗺️ Ciblage Géographique des Zones à Risque")
 
-    # Carte interactive avec Plotly Express
+    # Carte interactive avec Plotly Express (map_style au lieu de mapbox_style)
     fig_map = px.scatter_map(
         df_geo,
         lat="lat", lon="lon",
@@ -120,11 +125,15 @@ with col_droite:
         },
         size_max=28,
         zoom=10.5,
-        mapbox_style="open-street-map"
+        map_style="open-street-map"
     )
-    fig_map.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0}, legend_title_text="Niveau de Risque")
+    fig_map.update_layout(
+        margin={"r": 0, "t": 0, "l": 0, "b": 0},
+        legend_title_text="Niveau de Risque"
+    )
     st.plotly_chart(fig_map, use_container_width=True)
 
 # --- 5. SYNTHÈSE OPÉRATIONNELLE ---
 st.info(
-    "💡 **Analyse décisionnelle :** Bien que la zone de **Masina I** présente le plus grand nombre de cas (38), son taux de complétude des rapports n'est que de **79 %**, ce qui suggère une probable sous-estimation. Une mission d'investigation prioritaire est recommandée sur l'axe **Masina I – N'djili**.")
+    "💡 **Analyse décisionnelle :** Bien que la zone de **Masina I** présente le plus grand nombre de cas (38), son taux de complétude des rapports n'est que de **79 %**, ce qui suggère une probable sous-estimation. Une mission d'investigation prioritaire est recommandée sur l'axe **Masina I – N'djili**."
+)
