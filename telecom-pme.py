@@ -183,7 +183,7 @@ with axe1:
     c1, c2 = st.columns([1.5, 1])
 
     with c1:
-        fig_map = px.scatter_mapbox(
+        fig_map = px.scatter_map(
             df_filtered,
             lat="lat",
             lon="lon",
