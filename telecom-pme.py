@@ -183,141 +183,198 @@ with axe1:
     c1, c2 = st.columns([1.5, 1])
 
     with c1:
-        fig_map = px.scatter_map(
-            df_filtered,
-            lat="lat",
-            lon="lon",
-            color="segment",
-            size="arpu_usd",
-            hover_name="entreprise",
-            hover_data={"commune": True, "offre_principale": True, "arpu_usd": True, "statut_deploiement": True, "lat": False, "lon": False},
-            color_discrete_sequence=["#FF7900", "#111111", "#00A88F"],
-            zoom=11,
-            center={"lat": -4.355, "lon": 15.310},
-            height=480,
-            title="Répartition spatiale des clients actifs et prospects PME/SOHO"
+        if df_filtered.empty:
+            st.warning("Aucune donnée géographique à afficher pour cette sélection.")
+        else:
+            fig_map = px.scatter_map(
+                df_filtered,
+                lat="lat",
+                lon="lon",
+                color="segment",
+                size="arpu_usd",
+                hover_name="entreprise",
+                hover_data={
+                    "commune": True,
+                    "offre_principale": True,
+                    "arpu_usd": True,
+                    "statut_deploiement": True,
+                    "lat": False,
+                    "lon": False
+                },
+                color_discrete_sequence=["#FF7900", "#111111", "#00A88F"],
+                zoom=11,
+                center={"lat": -4.355, "lon": 15.310},
+                height=480,
+                map_style="carto-positron",
+                title="Répartition spatiale des clients actifs et prospects PME/SOHO"
             )
+            fig_map.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0})
+            st.plotly_chart(fig_map, use_container_width=True)
 
-        fig_map.update_layout(mapbox_style="open-street-map", margin={"r": 0, "t": 35, "l": 0, "b": 0})
-        st.plotly_chart(fig_map, use_container_width=True)
     with c2:
-        secteur_df = df_filtered.groupby("secteur", as_index=False)["arpu_usd"].sum().sort_values(by="arpu_usd", ascending=True)
+        secteur_df = (
+            df_filtered.groupby("secteur", as_index=False)["arpu_usd"]
+            .sum()
+            .sort_values(by="arpu_usd", ascending=True)
+        )
         fig_sect = px.bar(
-        secteur_df,
-        x="arpu_usd",
-        y="secteur",
-        orientation="h",
-        title="Chiffre d'Affaires Mensuel par Secteur d'Activité ($)",
-        color_discrete_sequence=["#FF7900"]
-            )
+            secteur_df,
+            x="arpu_usd",
+            y="secteur",
+            orientation="h",
+            title="Chiffre d'Affaires Mensuel par Secteur d'Activité ($)",
+            color_discrete_sequence=["#FF7900"],
+            template="plotly_white"
+        )
         st.plotly_chart(fig_sect, use_container_width=True)
-        st.info("💡 Recommandation Conquête : Fort potentiel de croissance identifié sur les SOHO (Pharmacies, Cabinets, Boutiques) à Lemba, Matete et Kalamu via l'offre combinée Flybox Pro + Orange Money Marchand.")
-#------------------------------------------------------------------------------
-#AXE 2 : ENCADREMENT ET ANIMATION DE LA FORCE DE VENTE
-#------------------------------------------------------------------------------
+        st.info(
+            "💡 Recommandation Conquête : Fort potentiel de croissance identifié sur les SOHO "
+            "(Pharmacies, Cabinets, Boutiques) à Lemba, Matete et Kalamu via l'offre combinée "
+            "Flybox Pro + Orange Money Marchand."
+        )
+
+# ------------------------------------------------------------------------------
+# AXE 2 : ENCADREMENT ET ANIMATION DE LA FORCE DE VENTE
+# ------------------------------------------------------------------------------
 with axe2:
     st.subheader("Performance individuelle des commerciaux et suivi des objectifs")
+
     # Agrégation par commercial
     perf_comm = df_filtered.groupby("commercial").agg(
-    Clients_Actifs=("id_client", lambda x: (df_filtered.loc[x.index, "statut_deploiement"] != "Nouveau Prospect (Devis)").sum()),
-    Prospects_Pipeline=("id_client", lambda x: (df_filtered.loc[x.index, "statut_deploiement"] == "Nouveau Prospect (Devis)").sum()),
-    CA_Mensuel_USD=("arpu_usd", "sum"),
-    ARPU_Moyen=("arpu_usd", "mean")
+        Clients_Actifs=("id_client",
+                        lambda x: (df_filtered.loc[x.index, "statut_deploiement"] != "Nouveau Prospect (Devis)").sum()),
+        Prospects_Pipeline=("id_client", lambda x: (
+                    df_filtered.loc[x.index, "statut_deploiement"] == "Nouveau Prospect (Devis)").sum()),
+        CA_Mensuel_USD=("arpu_usd", "sum"),
+        ARPU_Moyen=("arpu_usd", "mean")
     ).reset_index()
-# Simulation d'un objectif mensuel fixé par le Chef de Département ($18,000 par commercial)
+
+    # Simulation d'un objectif mensuel fixé par le Chef de Département ($18,000 par commercial)
     perf_comm["Objectif_USD"] = 18000
     perf_comm["Taux_Atteinte_Pct"] = np.round((perf_comm["CA_Mensuel_USD"] / perf_comm["Objectif_USD"]) * 100, 1)
+
     col_v1, col_v2 = st.columns([1.3, 1])
     with col_v1:
         fig_perf = go.Figure()
         fig_perf.add_trace(go.Bar(
-        x=perf_comm["commercial"],
-        y=perf_comm["CA_Mensuel_USD"],
-        name="CA Réalisé ($)",
-        marker_color="#FF7900"
+            x=perf_comm["commercial"],
+            y=perf_comm["CA_Mensuel_USD"],
+            name="CA Réalisé ($)",
+            marker_color="#FF7900"
         ))
         fig_perf.add_trace(go.Scatter(
-        x=perf_comm["commercial"],
-        y=perf_comm["Objectif_USD"],
-        mode="lines+markers",
-        name="Objectif Département ($18k)",
-        line=dict(color="black", dash="dash", width=3)
+            x=perf_comm["commercial"],
+            y=perf_comm["Objectif_USD"],
+            mode="lines+markers",
+            name="Objectif Département ($18k)",
+            line=dict(color="#0f172a", dash="dash", width=3)
         ))
-        fig_perf.update_layout(title="Réalisé vs Objectif Mensuel par Commercial ($)", height=400)
+        fig_perf.update_layout(
+            title="Réalisé vs Objectif Mensuel par Commercial ($)",
+            template="plotly_white",
+            height=400
+        )
         st.plotly_chart(fig_perf, use_container_width=True)
+
     with col_v2:
         st.markdown("#### 🎯 Tableau de pilotage et coaching équipe")
         st.dataframe(
-        perf_comm[["commercial", "Clients_Actifs", "Prospects_Pipeline", "CA_Mensuel_USD", "Taux_Atteinte_Pct"]]
-        .sort_values(by="Taux_Atteinte_Pct", ascending=False),
-        use_container_width=True
-            )
-        st.warning("⚠️ Action Managériale : Accompagner en binôme terrain les commerciaux sous 85 % d'atteinte sur la transformation de leurs devis en attente.")
-#------------------------------------------------------------------------------
-#AXE 3 : PILOTAGE STRATÉGIQUE ET ANALYSE DE LA PERFORMANCE
-#------------------------------------------------------------------------------
+            perf_comm[["commercial", "Clients_Actifs", "Prospects_Pipeline", "CA_Mensuel_USD", "Taux_Atteinte_Pct"]]
+            .sort_values(by="Taux_Atteinte_Pct", ascending=False),
+            use_container_width=True
+        )
+        st.warning(
+            "⚠️ Action Managériale : Accompagner en binôme terrain les commerciaux sous 85 % "
+            "d'atteinte sur la transformation de leurs devis en attente."
+        )
+
+# ------------------------------------------------------------------------------
+# AXE 3 : PILOTAGE STRATÉGIQUE ET ANALYSE DE LA PERFORMANCE
+# ------------------------------------------------------------------------------
 with axe3:
     st.subheader("Analyse du Mix Produits, de l'ARPU et des Leviers de Croissance (Upsell)")
     p1, p2 = st.columns(2)
+
     with p1:
         mix_offre = actifs.groupby(["segment", "offre_principale"], as_index=False)["arpu_usd"].sum()
         fig_mix = px.bar(
-        mix_offre,
-        x="segment",
-        y="arpu_usd",
-        color="offre_principale",
-        title="Revenu Mensuel ($) par Segment et par Offre",
-        barmode="stack",
-        color_discrete_sequence=["#FF7900", "#222222", "#00A88F", "#FFB400"]
+            mix_offre,
+            x="segment",
+            y="arpu_usd",
+            color="offre_principale",
+            title="Revenu Mensuel ($) par Segment et par Offre",
+            barmode="stack",
+            template="plotly_white",
+            color_discrete_sequence=["#FF7900", "#222222", "#00A88F", "#FFB400"]
         )
         st.plotly_chart(fig_mix, use_container_width=True)
+
     with p2:
         fig_box = px.box(
-        actifs,
-        x="offre_principale",
-        y="arpu_usd",
-        color="offre_principale",
-        title="Distribution de l'ARPU ($) par Gamme d'Offre",
-        color_discrete_sequence=["#FF7900", "#222222", "#00A88F", "#FFB400"]
+            actifs,
+            x="offre_principale",
+            y="arpu_usd",
+            color="offre_principale",
+            title="Distribution de l'ARPU ($) par Gamme d'Offre",
+            template="plotly_white",
+            color_discrete_sequence=["#FF7900", "#222222", "#00A88F", "#FFB400"]
         )
         fig_box.update_layout(showlegend=False)
         st.plotly_chart(fig_box, use_container_width=True)
-        st.markdown("### 🚀 Liste des clients éligibles au Cross-Selling / Upselling (Pack Convergent)")
-        upsell_list = actifs[actifs["opportunite_upsell"].str.startswith("Oui")][["id_client", "entreprise", "commune", "segment", "offre_principale", "arpu_usd", "commercial"]].sort_values(by="arpu_usd", ascending=False)
-        st.dataframe(upsell_list, use_container_width=True, height=250)
-#------------------------------------------------------------------------------
-#AXE 4 : GESTION DE PROJETS & FIDÉLISATION CLIENT (MACHINE LEARNING CHURN)
-#------------------------------------------------------------------------------
+
+    # Affiché en pleine largeur sous les deux graphiques
+    st.markdown("### 🚀 Liste des clients éligibles au Cross-Selling / Upselling (Pack Convergent)")
+    upsell_list = actifs[actifs["opportunite_upsell"].str.startswith("Oui", na=False)][
+        ["id_client", "entreprise", "commune", "segment", "offre_principale", "arpu_usd", "commercial"]
+    ].sort_values(by="arpu_usd", ascending=False)
+    st.dataframe(upsell_list, use_container_width=True, height=250)
+
+# ------------------------------------------------------------------------------
+# AXE 4 : GESTION DE PROJETS & FIDÉLISATION CLIENT (MACHINE LEARNING CHURN)
+# ------------------------------------------------------------------------------
 with axe4:
     st.subheader("Suivi des déploiements techniques & Prévention prédictive du Churn (Random Forest)")
     f1, f2 = st.columns([1, 1.4])
-    with f1:
-        # Suivi des projets de déploiement B2B (Interface Technique / Commercial)
 
+    with f1:
         statut_counts = df_filtered["statut_deploiement"].value_counts().reset_index()
         statut_counts.columns = ["Statut Projet", "Nombre"]
         fig_proj = px.pie(
-        statut_counts,
-        names="Statut Projet",
-        values="Nombre",
-        hole=0.45,
-        title="État d'avancement des déploiements B2B",
-        color_discrete_sequence=["#00A88F", "#FF7900", "#E74C3C", "#3498DB"]
+            statut_counts,
+            names="Statut Projet",
+            values="Nombre",
+            hole=0.45,
+            title="État d'avancement des déploiements B2B",
+            template="plotly_white",
+            color_discrete_sequence=["#00A88F", "#FF7900", "#E74C3C", "#3498DB"]
         )
         st.plotly_chart(fig_proj, use_container_width=True)
-    retard_install = df_filtered[(df_filtered["statut_deploiement"].isin(["Installation Fibre en cours", "Attente Validation Technique"])) & (df_filtered["delai_installation_jours"] > 12)]
-    st.error(f"🚨 {len(retard_install)} projets B2B dépassent le SLA d'installation de 12 jours (Coordination requise avec la Direction Technique).")
+
+        retard_install = df_filtered[
+            (df_filtered["statut_deploiement"].isin(["Installation Fibre en cours", "Attente Validation Technique"]))
+            & (df_filtered["delai_installation_jours"] > 12)
+            ]
+        st.error(
+            f"🚨 {len(retard_install)} projets B2B dépassent le SLA d'installation de 12 jours "
+            "(Coordination requise avec la Direction Technique)."
+        )
+
     with f2:
         st.markdown("#### 🛡️ Alertes Prédictives de Résiliation (Clients à forte valeur à sauver)")
         churn_alerts = actifs[actifs["proba_churn_pct"] >= 50][
-        ["id_client", "entreprise", "commune", "offre_principale", "arpu_usd", "tickets_incidents", "baisse_trafic_pct", "proba_churn_pct", "niveau_alerte_churn", "commercial"]
+            [
+                "id_client", "entreprise", "commune", "offre_principale", "arpu_usd",
+                "tickets_incidents", "baisse_trafic_pct", "proba_churn_pct",
+                "niveau_alerte_churn", "commercial"
+            ]
         ].sort_values(by=["proba_churn_pct", "arpu_usd"], ascending=False)
         st.dataframe(churn_alerts, use_container_width=True, height=350)
+
         csv_churn = churn_alerts.to_csv(index=False).encode("utf-8")
         st.download_button(
-        label="📥 Exporter le Plan d'Action Rétention (CSV)",
-        data=csv_churn,
-        file_name="Plan_Retention_B2B_OrangeRDC.csv",
-        mime="text/csv",
-        use_container_width=True
+            label="📥 Exporter le Plan d'Action Rétention (CSV)",
+            data=csv_churn,
+            file_name="Plan_Retention_B2B_OrangeRDC.csv",
+            mime="text/csv",
+            use_container_width=True
         )
