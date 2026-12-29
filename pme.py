@@ -215,7 +215,7 @@ st.markdown(
              BANKING Kinshasa — PME & Géomarketing Command Center
         </h1>
         <p>
-            PROTOTYPE DÉMONSTRATEUR • CLIENTÈLE PME <br> Secteur : Banque & Microfinances
+            PROTOTYPE DÉMONSTRATEUR - CLIENTÈLE PME <br> Secteur : Banque & Microfinances
         </p>
     </div>
     """,
@@ -231,7 +231,7 @@ with col2:
     st.metric("Encours Dépôts Moyens", f"${df_filtered['Depot_Moyen_USD'].sum():,.0f}", "Flux captés")
 with col3:
     taux_tpe = (df_filtered[df_filtered["TPE_POS"] == "Oui"].shape[0] / max(1, len(df_filtered))) * 100
-st.metric("Taux Équipement TPE / Digital", f"{taux_tpe:.1f}%", "Potentiel Cross-Sell")
+    st.metric("Taux Équipement TPE / Digital", f"{taux_tpe:.1f}%", "Potentiel Cross-Sell")
 with col4:
     st.metric("Gain Net Mensuel Estimé (PNB)", f"+${df_filtered['Revenu_Additionnel_Estime_USD'].sum():,.0f}/mois",
               "Via captation flux")
