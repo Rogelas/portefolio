@@ -2,7 +2,6 @@ import streamlit as st
 import sqlite3
 import pandas as pd
 import plotly.express as px
-from astropy.units.function.units import template
 from fpdf import FPDF
 import hashlib
 import os
