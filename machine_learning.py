@@ -3,7 +3,6 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as i_go
-#from astropy.units.function.units import template
 
 # --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(page_title="Modèle Machine-Learning", layout="wide")
