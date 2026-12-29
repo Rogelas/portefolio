@@ -8,7 +8,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
 from scipy.optimize import minimize
 
-st.set_page_config(page_title="Orange RDC | Geo-Paid Media & Churn AI", layout="wide", page_icon="🟠")
+st.set_page_config(page_title="Télécoms RDC | Geo-Paid Media & Churn AI", layout="wide", page_icon="🟠")
 
 
 # Chargement des données enrichies
