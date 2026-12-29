@@ -105,7 +105,7 @@ with col_droite:
     st.subheader("🗺️ Ciblage Géographique des Zones à Risque")
 
     # Carte interactive avec Plotly Express
-    fig_map = px.scatter_mapbox(
+    fig_map = px.scatter_map(
         df_geo,
         lat="lat", lon="lon",
         size="Cas_Actifs",
