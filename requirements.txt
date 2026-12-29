@@ -8,3 +8,5 @@ joblib
 pyarrow
 fpdf2
 openpyxl
+folium
+geopandas
