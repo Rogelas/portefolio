@@ -137,86 +137,99 @@ with c_invest:
     """)
 
 st.divider()
-# ==============================================================================
-# 2. IDENTITÉ, CV (EXPORT) & PRISE DE RENDEZ-VOUS
-# ==============================================================================
-st.markdown("""<h2 style="font-size: 2.5rem;  font-weight: bold; color: black; margin-bottom: 5px;"> 
-                        TSHINKOBO MUBIAYI Roger
-                    </h2>""", unsafe_allow_html=True)
-col_photo, col_bio = st.columns([1, 2.6], gap="large")
+import streamlit as st
+from pathlib import Path
 
+# ==============================================================================
+# 2. IDENTITÉ, CV (EXPORT PERMANENT) & PRISE DE RENDEZ-VOUS
+# ==============================================================================
+st.markdown(
+    """
+    <h1 style="font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">
+        TSHINKOBO MUBIAYI Roger
+    </h1>
+    """,
+    unsafe_allow_html=True
+)
+
+col_photo, col_bio = st.columns([1, 2.5], gap="large")
+
+# --- COLONNE GAUCHE : PHOTO PERMANENTE + BOUTON CV DESSOUS ---
 with col_photo:
-    if st.session_state.profile_pic is not None:
-        st.image(st.session_state.profile_pic, width=250, caption="Photo de profil")
-    elif os.path.exists("photo.jpg"):
-        st.image("photo.jpg", width=250, caption="Photo de profil")
+    photo_path = Path("roro.jpg")
+    if photo_path.exists():
+        st.image(str(photo_path), caption="Data Scientist • BI & Full-Stack", use_container_width=True)
     else:
-        st.image(
-            "https://flaticon.com",
-            width=220,
-            caption="Importez votre photo via le menu à gauche"
-        )
-with col_bio:
-    st.markdown("### 🎓 Parcours Académique & Formations")
-    with st.container(border=True):
-        st.markdown("Licencié en Mathématiques, Statistique et Informatique de la faculté de Sciences"
-                 " et Technologies de l'Université de Kinshasa (UNIKIN), spécialisé en Analyse Quantitatives, en Intelligence d'Affaires (BI Analytics) "
-                 " en Ingénierie de Données Massives (Data Engineer/Data Cleaning), "
-                 " en Science de Données Massives (Big Data Science) & Machine-Learning (IA) et Développement Full Stack ")
-
-    st.markdown(
-        "`Python | R | SQL | Power BI | Stata | Microsoft Office :` -` Machine Learning` - `Business Intelligente` - `Calcul Symbolique & Numérique` - `Data Base` - `Data Where House` - `APIs REST/GraphQL` - `Front & Back-End`")
-    st.markdown(
-        "📍 **Localisation :** Kinshasa, RDC (Disponible à l'international / Remote)  |  "
-        "📞 **Contact :** +234 828 084 383/892 862 634 |"
-        "📧 **Email :** rogelasmubiayi@gmail.com |  "
-        "🚀 **Streamlit :**  | "
-        "🔗 **LinkedIn / GitHub :** [Votre Profil](#)")
-
-    st.divider()
-    st.subheader("📞 Coordonnées directes")
-    telephone_pro = st.text_input("Numéro de téléphone / WhatsApp personnel", value="+243 828 084 383")
-    email_pro = st.text_input("Email personnel", value="rogelasmubiayi@gmail.com")
-
-    # Affichage propre des coordonnées (adapté au format RDC +243)
-    st.markdown(f"📍 **Kinshasa, RDC** (Disponible Remote)  |  📞 **{telephone_pro}**  |  📧 **{email_pro}**")
+        st.info("Photo de profil (roro.jpg)")
 
     st.write("")
 
-    # Nettoyage du numéro pour le lien WhatsApp (ex: +243 81... -> 24381...)
-    numero_wa = telephone_pro.replace("+", "").replace(" ", "").replace("-", "")
-    lien_whatsapp = f"https://wa.me{numero_wa}?text=Bonjour,%20j'ai%20consult%C3%A9%20votre%20portfolio%20Data%20%26%20Full-Stack%20et%20je%20souhaite%20%C3%A9changer."
-
-    # --- LIGNE D'ACTION : EXPORT CV + CONTACT WHATSAPP ---
-    col_btn_cv, col_btn_wa = st.columns([1.2, 1])
-
-    with col_btn_cv:
-        if st.session_state.cv_bytes is not None:
+    # Bouton de téléchargement permanent du CV placé juste sous la photo
+    cv_path = Path("TSHINKOBO MUBIAYI Roger.pdf")
+    if cv_path.exists():
+        with open(cv_path, "rb") as file:
             st.download_button(
                 label="📥 Télécharger mon CV (PDF)",
-                data=st.session_state.cv_bytes,
-                file_name=st.session_state.cv_name,
+                data=file.read(),
+                file_name="CV_TSHINKOBO_MUBIAYI_Roger.pdf",
                 mime="application/pdf",
                 type="primary",
                 use_container_width=True
             )
-        elif os.path.exists("cv.pdf"):
-            with open("cv.pdf", "rb") as file:
-                st.download_button(
-                    label="📥 Télécharger mon CV (PDF)",
-                    data=file,
-                    file_name="CV_Expert_Data_FullStack.pdf",
-                    mime="application/pdf",
-                    type="primary",
-                    use_container_width=True
-                )
-        else:
-            st.warning("⚠️ Importez votre CV (PDF) à gauche.")
+    else:
+        st.warning("Fichier CV (TSHINKOBO MUBIAYI Roger.pdf) introuvable.")
 
+# --- COLONNE DROITE : PARCOURS, COMPÉTENCES & CONTACT DIRECT ---
+with col_bio:
+    st.markdown("### 🎓 Parcours Académique & Formations")
+    with st.container(border=True):
+        st.markdown(
+            "Licencié en **Mathématiques, Statistique et Informatique** de la Faculté des Sciences "
+            "et Technologies de l'**Université de Kinshasa (UNIKIN)**, spécialisé en **Analyse Quantitative**, "
+            "**Intelligence d'Affaires (BI Analytics)**, **Ingénierie de Données (Data Engineering / Data Cleaning)**, "
+            "**Science des Données Massives (Big Data & Machine Learning / IA)** et **Développement Full-Stack**."
+        )
+
+    st.markdown("#### 🛠️ Compétences & Stack Technique")
+    st.markdown(
+        "`Python` • `R` • `SQL` • `Power BI` • `Stata` • `Microsoft Office` | "
+        "`Machine Learning` • `Business Intelligence` • `Calcul Symbolique & Numérique` • "
+        "`Databases` • `Data Warehouse` • `APIs REST/GraphQL` • `Front & Back-End`"
+    )
+
+    st.divider()
+
+    st.markdown("#### 📞 Coordonnées & Contact Direct")
+    telephone_pro = "+243 828 084 383"
+    telephone_alt = "+243 892 862 634"
+    email_pro = "rogelasmubiayi@gmail.com"
+
+    st.markdown(
+        f"📍 **Localisation :** Kinshasa, RDC *(Disponible à l'international / Remote)*\n\n"
+        f"📞 **Téléphone :** `{telephone_pro}` / `{telephone_alt}`\n\n"
+        f"📧 **Email :** `{email_pro}`\n\n"
+        f"🔗 **GitHub :** [github.com](https://github.com/Rogelas/portefolio)"
+    )
+
+    st.write("")
+
+    numero_wa = telephone_pro.replace("+", "").replace(" ", "").replace("-", "")
+    lien_whatsapp = (
+        f"https://wa.me{numero_wa}"
+        "?text=Bonjour,%20j'ai%20consult%C3%A9%20votre%20portfolio%20Data%20%26%20Full-Stack%20et%20je%20souhaite%20%C3%A9changer."
+    )
+
+    col_btn_wa, col_btn_gh = st.columns(2)
     with col_btn_wa:
         st.link_button(
             label="💬 Contacter sur WhatsApp",
             url=lien_whatsapp,
+            use_container_width=True
+        )
+    with col_btn_gh:
+        st.link_button(
+            label="💻 Voir mes projets GitHub",
+            url="https://github.com/Rogelas/portefolio",
             use_container_width=True
         )
 
