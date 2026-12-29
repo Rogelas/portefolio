@@ -371,23 +371,40 @@ with tab3:
         st.info(f"Distance totale estimée : {dist_km:.1f} km")
         st.success(f"Encours concerné par la tournée : ${cibles['montant_pret_usd'].sum():,}")
     with col_r2:
-        fig_r = go.Figure(go.Scattermap(
-        lat=df_route["lat"],
-        lon=df_route["lon"],
-        mode="lines+markers+text",
-        line=dict(width=3, color="#e74c3c" if "Recouvrement" in objectif_mission else "#2ecc71"),
-        marker=dict(size=12, color=["black"] + ["#e74c3c" if "Recouvrement" in objectif_mission else "#2ecc71"] * (len(df_route) - 1)),
-        text=["Agence" if i == 0 else f"{i}. {r['nom_client']}" for i, r in df_route.iterrows()],
-        textposition="top right"
-        ))
-        fig_r.update_layout(
-        mapbox_style="open-street-map",
-        mapbox=dict(center=dict(lat=df_route["lat"].mean(), lon=df_route["lon"].mean()), zoom=12),
-        margin={"r": 0, "t": 0, "l": 0, "b": 0},
-        height=420
-        )
-        st.plotly_chart(fig_r, use_container_width=True)
-        st.table(df_route[["nom_client", "quartier", "montant_pret_usd", "jours_retard", "credit_score"]])
+        if df_route.empty:
+            st.warning("Aucun client à afficher sur cet itinéraire.")
+        else:
+            df_route = df_route.reset_index(drop=True)
+            couleur_mission = "#e74c3c" if "Recouvrement" in objectif_mission else "#2ecc71"
+
+            fig_r = go.Figure(go.Scattermap(
+                lat=df_route["lat"],
+                lon=df_route["lon"],
+                mode="lines+markers+text",
+                line=dict(width=3, color=couleur_mission),
+                marker=dict(
+                    size=12,
+                    color=["black"] + [couleur_mission] * (len(df_route) - 1)
+                ),
+                text=["Agence" if idx == 0 else f"{idx}. {r['nom_client']}" for idx, r in df_route.iterrows()],
+                textposition="top right"
+            ))
+
+            fig_r.update_layout(
+                map_style="carto-positron",  # ou "open-street-map"
+                map=dict(
+                    center=dict(
+                        lat=float(df_route["lat"].mean()),
+                        lon=float(df_route["lon"].mean())
+                    ),
+                    zoom=12
+                ),
+                margin={"r": 0, "t": 0, "l": 0, "b": 0},
+                height=420
+            )
+
+            st.plotly_chart(fig_r, use_container_width=True)
+            st.table(df_route[["nom_client", "quartier", "montant_pret_usd", "jours_retard", "credit_score"]])
 #------------------------------------------------------------------------------
 #ONGLET 4 : SAISIE TERRAIN EN DIRECT (AGENTS DE CRÉDIT MOBILE)
 #------------------------------------------------------------------------------
