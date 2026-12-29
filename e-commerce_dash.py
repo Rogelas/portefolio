@@ -198,7 +198,7 @@ with tab3:
         st.subheader("Evolution de vente produits (Mois)")
         mv = df.groupby(["Month","Country"])["iPhone_Model"].value_counts().reset_index()
         fig_mv = px.line(mv, x='Month', y='iPhone_Model', color='Country', markers=True)
-        fig_mv.update_layout(template='plotly_white')
+        fig_mv.update_layout(templete='plotly_white')
         st.plotly_chart(fig_mv, use_container_width=True)
 
 st.divider()
