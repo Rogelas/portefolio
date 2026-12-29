@@ -250,68 +250,89 @@ with tab1:
     st.subheader("Cartographie du Potentiel Économique & Tournées Terrain")
     c_map, c_rank = st.columns([2, 1])
     with c_map:
-        fig_map = px.scatter_mapbox(
-        df_filtered,
-        lat="Latitude",
-        lon="Longitude",
-        color="Statut",
-        size="CA_Mensuel_USD",
-        hover_name="Raison_Sociale",
-        hover_data={
-            "Commune": True,
-            "Quartier_Axe": True,
-            "Secteur": True,
-            "CA_Mensuel_USD": ":$,.0f",
-            "Score_Credit_UBA": True,
-            "Latitude": False,
-            "Longitude": False
-        },
-        color_discrete_map={
-            "Client Actif UBA": "#D61A21",
-            "Prospect Chaud (Call Memo)": "#FFA500",
-            "Prospect Froid": "#2B5B84"
-        },
-        zoom=10.8,
-        center={"lat": -4.355, "lon": 15.325},
-        mapbox_style="carto-positron",
-        height=520
-    )
-        fig_map.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
-        st.plotly_chart(fig_map, use_container_width=True)
+        if df_filtered.empty:
+            st.warning("Aucune PME à afficher sur la carte pour cette sélection.")
+        else:
+            fig_map = px.scatter_map(
+                df_filtered,
+                lat="Latitude",
+                lon="Longitude",
+                color="Statut",
+                size="CA_Mensuel_USD",
+                hover_name="Raison_Sociale",
+                hover_data={
+                    "Commune": True,
+                    "Quartier_Axe": True,
+                    "Secteur": True,
+                    "CA_Mensuel_USD": ":$,.0f",
+                    "Score_Credit_UBA": True,
+                    "Latitude": False,
+                    "Longitude": False
+                },
+                color_discrete_map={
+                    "Client Actif UBA": "#D61A21",
+                    "Prospect Chaud (Call Memo)": "#FFA500",
+                    "Prospect Froid": "#2B5B84"
+                },
+                zoom=10.8,
+                center={"lat": -4.355, "lon": 15.325},
+                map_style="carto-positron",
+                height=520
+            )
+            fig_map.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
+            st.plotly_chart(fig_map, use_container_width=True)
+
     with c_rank:
-        st.markdown("Top Communes à fort potentiel de collecte")
-        commune_agg = df_filtered.groupby("Commune").agg(
-            Nb_PME=("ID_PME", "count"),
-            Potentiel_PNB=("Revenu_Additionnel_Estime_USD", "sum"),
-            CA_Total=("CA_Mensuel_USD", "sum")
-        ).sort_values("Potentiel_PNB", ascending=False).head(10).reset_index()
-        fig_bar_com = px.bar(
-        commune_agg,
-        x="Potentiel_PNB",
-        y="Commune",
-        orientation="h",
-        text_auto="$.2s",
-        color="Potentiel_PNB",
-        color_continuous_scale=["#ffcccc", "#D61A21"]
+        st.markdown("#### Top Communes à fort potentiel de collecte")
+        commune_agg = (
+            df_filtered.groupby("Commune")
+            .agg(
+                Nb_PME=("ID_PME", "count"),
+                Potentiel_PNB=("Revenu_Additionnel_Estime_USD", "sum"),
+                CA_Total=("CA_Mensuel_USD", "sum")
+            )
+            .sort_values("Potentiel_PNB", ascending=False)
+            .head(10)
+            .reset_index()
         )
-        fig_bar_com.update_layout(yaxis={'categoryorder': 'total ascending'}, showlegend=False, height=480,
-                          margin=dict(l=0, r=0, t=10, b=0))
+        fig_bar_com = px.bar(
+            commune_agg,
+            x="Potentiel_PNB",
+            y="Commune",
+            orientation="h",
+            text_auto="$.2s",
+            color="Potentiel_PNB",
+            color_continuous_scale=["#ffcccc", "#D61A21"],
+            template="plotly_white"
+        )
+        fig_bar_com.update_layout(
+            yaxis={'categoryorder': 'total ascending'},
+            showlegend=False,
+            height=480,
+            margin=dict(l=0, r=0, t=10, b=0)
+        )
         st.plotly_chart(fig_bar_com, use_container_width=True)
-#--- TAB 2: BI & CROSS - SELLING - --
+
+# ------------------------------------------------------------------------------
+# TAB 2 : BI & CROSS-SELLING
+# ------------------------------------------------------------------------------
 with tab2:
     st.subheader("Analyse Sectorielle & Ciblage Produits UBA (TPE, UBA Connect, Change)")
     b1, b2 = st.columns(2)
+
     with b1:
         sec_agg = df_filtered.groupby("Secteur")[["CA_Mensuel_USD", "Depot_Moyen_USD"]].mean().reset_index()
         fig_sec = px.bar(
-        sec_agg,
-        x="Secteur",
-        y=["CA_Mensuel_USD", "Depot_Moyen_USD"],
-        barmode="group",
-        title="Écart CA Mensuel vs Dépôts Bancarisés (Marge de captation)",
-        color_discrete_sequence=["#1E1E1E", "#D61A21"]
+            sec_agg,
+            x="Secteur",
+            y=["CA_Mensuel_USD", "Depot_Moyen_USD"],
+            barmode="group",
+            title="Écart CA Mensuel vs Dépôts Bancarisés (Marge de captation)",
+            color_discrete_sequence=["#1E1E1E", "#D61A21"],
+            template="plotly_white"
         )
         st.plotly_chart(fig_sec, use_container_width=True)
+
     with b2:
         fig_scatter = px.scatter(
             df_filtered,
@@ -321,20 +342,32 @@ with tab2:
             size="Revenu_Additionnel_Estime_USD",
             hover_name="Raison_Sociale",
             title="Ciblage Vente Croisée : PME à fort CA mais faible bancarisation",
-            color_discrete_map={"Oui": "#2E8B57", "Non": "#D61A21"}
-            )
+            color_discrete_map={"Oui": "#2E8B57", "Non": "#D61A21"},
+            template="plotly_white"
+        )
         st.plotly_chart(fig_scatter, use_container_width=True)
-        st.markdown("#### 📋 Liste d'actions prioritaires (Plan de Call Memos de la semaine)")
-        top_targets = \
-        df_filtered[df_filtered["TPE_POS"] == "Non"].sort_values("Revenu_Additionnel_Estime_USD", ascending=False)[
-            ["ID_PME", "Raison_Sociale", "Commune", "Quartier_Axe", "Secteur", "Statut", "CA_Mensuel_USD", "Score_Credit_UBA",
-             "Revenu_Additionnel_Estime_USD"]
-        ].head(10)
-        st.dataframe(top_targets, use_container_width=True)
-#--- TAB 3: MACHINE LEARNING & RISQUES - --
+
+    # Tableau affiché en pleine largeur sous les deux graphiques
+    st.markdown("#### 📋 Liste d'actions prioritaires (Plan de Call Memos de la semaine)")
+    top_targets = (
+        df_filtered[df_filtered["TPE_POS"] == "Non"]
+        .sort_values("Revenu_Additionnel_Estime_USD", ascending=False)[
+            [
+                "ID_PME", "Raison_Sociale", "Commune", "Quartier_Axe", "Secteur",
+                "Statut", "CA_Mensuel_USD", "Score_Credit_UBA", "Revenu_Additionnel_Estime_USD"
+            ]
+        ]
+        .head(10)
+    )
+    st.dataframe(top_targets, use_container_width=True)
+
+# ------------------------------------------------------------------------------
+# TAB 3 : MACHINE LEARNING & RISQUES
+# ------------------------------------------------------------------------------
 with tab3:
     st.subheader("Modèle Prédictif Random Forest : Scoring Crédit & Early Warning System")
     m1, m2 = st.columns([1.2, 1])
+
     with m1:
         fig_hist = px.histogram(
             df_filtered,
@@ -346,29 +379,38 @@ with tab3:
                 "Faible Risque (Éligible Crédit Express)": "#2E8B57",
                 "Risque Modéré (Garanties Exigées)": "#FFA500",
                 "Risque Élevé (Surveillance/Recouvrement)": "#D61A21"
-                }
-            )
+            },
+            template="plotly_white"
+        )
         st.plotly_chart(fig_hist, use_container_width=True)
+
     with m2:
-        # Importance des variables du modèle ML
         importances = pd.DataFrame({
             "Critère Financier": feature_cols,
             "Poids dans la décision (%)": np.round(clf.feature_importances_ * 100, 1)
-            }).sort_values("Poids dans la décision (%)", ascending=True)
+        }).sort_values("Poids dans la décision (%)", ascending=True)
+
         fig_imp = px.bar(
             importances,
             x="Poids dans la décision (%)",
             y="Critère Financier",
             orientation="h",
             title="Explicabilité du Modèle (Facteurs clés du risque)",
-            color_discrete_sequence=["#1E1E1E"]
-            )
+            color_discrete_sequence=["#1E1E1E"],
+            template="plotly_white"
+        )
         st.plotly_chart(fig_imp, use_container_width=True)
-#--- TAB 4: SIMULATEUR INTERACTIF EN ENTRETIEN - --
+
+# ------------------------------------------------------------------------------
+# TAB 4 : SIMULATEUR INTERACTIF EN ENTRETIEN
+# ------------------------------------------------------------------------------
 with tab4:
     st.subheader("Simulateur d'Instruction de Crédit PME (Test en direct)")
     st.markdown(
-    "Entrez les paramètres financiers relevés lors d'une visite terrain à Kinshasa pour obtenir un pré-diagnostic Comité de Crédit :")
+        "Entrez les paramètres financiers relevés lors d'une visite terrain à Kinshasa "
+        "pour obtenir un pré-diagnostic Comité de Crédit :"
+    )
+
     s1, s2, s3 = st.columns(3)
     with s1:
         sim_ca = st.number_input("Chiffre d'affaires mensuel observé (USD) :", 1000, 500000, 25000, step=1000)
@@ -378,22 +420,35 @@ with tab4:
         sim_inc = st.selectbox("Incidents de paiement sur 12 mois :", [0, 1, 2, 3])
     with s3:
         sim_end = st.slider("Ratio d'endettement actuel (%) :", 0, 80, 20) / 100.0
-        sim_capt = np.clip((sim_depot / max(1, sim_ca)) * 100 * 2.2, 10, 100)
-        input_df = pd.DataFrame([[sim_ca, sim_depot, sim_capt, sim_anc, sim_inc, sim_end]], columns=feature_cols)
-        input_scaled = scaler.transform(input_df)
-        sim_proba = clf.predict_proba(input_scaled)[0][1]
-        sim_score = int(np.round(850 - (sim_proba * 550)))
-        plafond_recommande = np.round(sim_ca * 0.45 if sim_score >= 700 else (sim_ca * 0.25 if sim_score >= 550 else 0), -2)
-        res1, res2, res3 = st.columns(3)
-        res1.metric("Score Crédit Prédit", f"{sim_score} / 850")
-        res2.metric("Probabilité de Défaut (12M)", f"{sim_proba * 100:.1f}%")
-        res3.metric("Ligne de Crédit / Découvert Conseillé", f"${plafond_recommande:,.0f}")
-        if sim_score >= 700:
-            st.success(
-                "✅ Avis Favorable (Fast-Track) : Dossier solide. Recommandation : Ouverture ligne de crédit BFR + déploiement UBA Connect & TPE.")
-        elif sim_score >= 550:
-            (st.warning(
-            "⚠️ Avis Réservé (Garanties Réelles Exigées) : Exiger domiciliation intégrale des recettes et hypothèque/nantissement avant passage en Comité."))
-        else:
-            st.error(
-            "🛑 Risque Élevé (Rejet Crédit) : Orienter uniquement vers des produits de collecte (compte courant, TPE) sans engagement de crédit pendant 6 mois.")
+
+    # Calcul et affichage des résultats en pleine largeur sous les 3 colonnes de saisie
+    st.divider()
+    sim_capt = np.clip((sim_depot / max(1, sim_ca)) * 100 * 2.2, 10, 100)
+    input_df = pd.DataFrame([[sim_ca, sim_depot, sim_capt, sim_anc, sim_inc, sim_end]], columns=feature_cols)
+    input_scaled = scaler.transform(input_df)
+    sim_proba = clf.predict_proba(input_scaled)[0][1]
+    sim_score = int(np.round(850 - (sim_proba * 550)))
+    plafond_recommande = np.round(
+        sim_ca * 0.45 if sim_score >= 700 else (sim_ca * 0.25 if sim_score >= 550 else 0), -2
+    )
+
+    res1, res2, res3 = st.columns(3)
+    res1.metric("Score Crédit Prédit", f"{sim_score} / 850")
+    res2.metric("Probabilité de Défaut (12M)", f"{sim_proba * 100:.1f}%")
+    res3.metric("Ligne de Crédit / Découvert Conseillé", f"${plafond_recommande:,.0f}")
+
+    if sim_score >= 700:
+        st.success(
+            "✅ Avis Favorable (Fast-Track) : Dossier solide. Recommandation : Ouverture ligne de crédit BFR "
+            "+ déploiement UBA Connect & TPE."
+        )
+    elif sim_score >= 550:
+        st.warning(
+            "⚠️ Avis Réservé (Garanties Réelles Exigées) : Exiger domiciliation intégrale des recettes "
+            "et hypothèque/nantissement avant passage en Comité."
+        )
+    else:
+        st.error(
+            "🛑 Risque Élevé (Rejet Crédit) : Orienter uniquement vers des produits de collecte "
+            "(compte courant, TPE) sans engagement de crédit pendant 6 mois."
+        )
