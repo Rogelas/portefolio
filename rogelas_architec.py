@@ -31,12 +31,34 @@ st.markdown("""
     background-color: rgba(0, 0, 0, 0) !important;
 }
 
-/* 2. SIDEBAR : Bleu marine profond avec texte blanc */
-[data-testid="stSidebar"] {
+/* 2. SIDEBAR : Force le fond Bleu Marine sur TOUS les conteneurs internes */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div:first-child,
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"],
+[data-testid="stSidebarNav"] {
     background-color: #0f172a !important;
 }
-[data-testid="stSidebar"] * {
+
+/* Force tout le texte et les liens de navigation de la sidebar en BLANC */
+[data-testid="stSidebar"] *,
+[data-testid="stSidebarNav"] span,
+[data-testid="stSidebarNav"] p,
+[data-testid="stSidebarNav"] a {
     color: #f8fafc !important;
+}
+
+/* Élément actif dans le menu de navigation (ex: MVP : LogStock Solution) */
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background-color: rgba(2, 132, 199, 0.35) !important;
+    border-left: 3px solid #38bdf8 !important;
+    border-radius: 6px !important;
+}
+
+/* Survol des éléments du menu */
+[data-testid="stSidebarNav"] a:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
 }
 
 /* 3. TEXTES PRINCIPAUX : Bleu nuit très lisible */

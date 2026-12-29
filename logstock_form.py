@@ -48,12 +48,6 @@ def inject_custom_css():
             color: #0f172a;
         }
 
-        /* Barre latérale blanche épurée */
-        [data-testid="stSidebar"] {
-            background-color: #ffffff !important;
-            border-right: 1px solid #e2e8f0;
-        }
-
         /* Cartes des indicateurs (Metrics) bien contrastées */
         div[data-testid="stMetric"] {
             background-color: #ffffff;
