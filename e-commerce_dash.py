@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from astropy.units.function.units import template
+#from astropy.units.function.units import template
 
 # Configuration de la page
 st.set_page_config(page_title="B2C/B2B", page_icon="📱", layout="wide")
